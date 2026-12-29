@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this research software and include the specific Git commit used."
+type: software
+title: "Shortest paths in molecular graphs"
+authors:
+  - family-names: Kapre
+    given-names: Sarvesh
+repository-code: "https://github.com/sarveshkapre/molecular-graph-research"
+license: MIT
+keywords:
+  - graph theory
+  - shortest paths
+  - Lean
+  - formal verification

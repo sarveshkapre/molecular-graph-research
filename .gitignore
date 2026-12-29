@@ -1,0 +1,7 @@
+.scratch/
+.build/
+__pycache__/
+*.olean*
+*.ilean
+*.pyc
+.DS_Store

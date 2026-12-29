@@ -1,0 +1,44 @@
+name: Verify Lean proofs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Read this exact public commit without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.1
+      - name: Recompute the illustrative graphs
+        run: python3 -B demo.py
+      - name: Install the pinned Lean release
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' -o lean.tar.zst \
+            https://github.com/leanprover/lean4/releases/download/v4.33.1/lean-4.33.1-linux.tar.zst
+          echo '890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235  lean.tar.zst' | sha256sum -c -
+          mkdir lean
+          tar --zstd --strip-components=1 -xf lean.tar.zst -C lean
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+      - name: Compile, replay and check coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          BUILD_DIR="$RUNNER_TEMP/objects" sh proofs/check.sh 2>&1 | tee "$RUNNER_TEMP/check.log"
+          python3 -B verify_log.py "$RUNNER_TEMP/check.log"
