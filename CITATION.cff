@@ -1,6 +1,9 @@
 cff-version: 1.2.0
 message: "Please cite this research software and include the specific Git commit used."
 type: software
+version: "0.2.0"
+date-released: 2026-12-29
+url: "https://github.com/sarveshkapre/molecular-graph-research/releases/tag/v0.2.0"
 title: "Shortest paths in molecular graphs"
 authors:
   - family-names: Kapre

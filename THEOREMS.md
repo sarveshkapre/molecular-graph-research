@@ -81,9 +81,21 @@ An application is `Cyclic.exponential`. For fixed positive integer b, n≤k^b an
 
 One way to aggregate the constraints is to take m maximal with 24b m²≤k. The preceding estimate at r=0 forces every prime in (2m,4m²] to divide a. Every positive integer up to 4m² then divides ((2m)!)³|a|. Repeated differences of i↦A/i show that a common multiple A of 1,…,2x has A≥2^x. A direct factorial bound leaves at least 2^(m²) in |a|. The final constants come from the maximality of m. See `Span.lean`, `Cover.lean` and `Trade.lean`. The large cutoff limits numerical use of this last corollary. The individual prime inequalities can be used at small sizes.
 
-### A polynomial construction when the gap is free
+### The improved polynomial construction
 
-Let w = floor(log₂ k)+1 and take any positive integer v with v²≥w. The strongest checked conclusion in this direction is `Peak.polynomial` in `ChGraph.lean`. It holds for every k≥1.
+For positive k let w be the binary length of k and v a natural number satisfying w ≤ v². [TrimSharp.lean](proofs/TrimSharp.lean) proves `Geodesics.Trim.polynomial` with
+
+    n ≤ 2^57 w^6 v k²,       D ≤ 2^13 w² v.
+
+With v = ceil(√w) the order is O(k² log(2k)^(13/2)) and the distance O(log(2k)^(5/2)). The constants in this uniform estimate are large. The earlier result below can give a better explicit bound at particular k.
+
+**Where the saving comes from.** Start with a nonzero integer polynomial P with small coefficients and a high-order zero m at 1. Set r = floor(m/k), l = rk and t = m − l. The quotient P/(1−z)^t has exact order l, but might have very large coefficients. Adding a polynomial multiple of P leaves the first surviving derivative unchanged if t>0. Smooth the quotient, then round the multiplier of P one coefficient at a time by minimizing the next squared norm. If t=0 use P unchanged. Translating the surviving coefficient positions and raising the indices to the r-th power gives first separation at exactly k. Compression of the resulting signed histogram pays for the square root of the total absolute mass as well as the cost of each distinct index.
+
+[TrimSmooth.lean](proofs/TrimSmooth.lean), [TrimRound.lean](proofs/TrimRound.lean) and [TrimWitness.lean](proofs/TrimWitness.lean) implement the integral version. The separate [rational test](evidence/smoothing.py) takes a binomial smoothing filter and compares the two adjacent rounding choices in exact arithmetic.
+
+### Earlier polynomial construction
+
+Let w = floor(log₂ k)+1 and take any positive integer v with v²≥w. The earlier bound comes from `Peak.polynomial` in `ChGraph.lean`. It holds for every k≥1.
 
     n ≤ 98113 w² v k⁵,       D ≤ 662 w v k.
 
@@ -101,6 +113,8 @@ This homogenizes the two Chebyshev recurrences. The degree of U_m is at most m a
 **Step 3. Move the first difference to exactly k.** Let c=ceil(j/k). Then c≥k, c≤24vk and j=c(k−1)+s with 1≤s≤c. The last point follows from j≥k² and the choice of ceiling. If the sums of x^(ck) differ, map each integer x to x^c. Otherwise s<c and use x^c+x^s. All powers below k cancel. At power k the leading term cancels by assumption, the next term is k times the nonzero j-th difference, and every remaining power is below j. This avoids assuming that the original pigeonhole collision had exactly the desired order. See `Tarry.lower_exact` and `Peak.exact_order`.
 
 **Step 4. Pay for binary length.** The resulting integers can be large, yet each fits in at most 218 w v k bits. A diamond doubles an accumulating count and a parallel unit line permits injection of a bit. Feeding the two lists through this construction costs linear space in bit length per entry. `Abacus.represent`, `Slim.zip` and `Peak.resources` combine this with the list-size bound N. No external Tarry theorem is needed as an axiom. The proof is existential and its exhaustive subset step is expensive.
+
+For the independent hexagonal constructions, distance spectrum, proofs and limitations, see [Hexagons and recovery](HEXAGONS.md).
 
 ## 5 · A four-bond threshold on fused hexagons
 
@@ -144,7 +158,7 @@ An explicit choice of site scores attaining the right side proves optimality eve
 ## 7 · Scope for further work
 
 - Close the polynomial graph-order gap. The support lower bound k+1 only forces a square-root scale for n from pair counting. A route multiplicity also constrains the feasible distance and the graph size. The sharp requirement for a freely chosen first discrepancy is unresolved by these proofs.
-- Determine which signed changes can still be isolated inside actual benzenoids or graphs with fixed degree sequence and no bridges. The realization gadgets use bridges. Direct transfer to those classes would need new arguments.
+- [The hexagon results](HEXAGONS.md) characterize finite moment vectors at sufficiently large isolated distances and give all integer histogram differences at a single observed distance of at least eight if other distances may vary. Which full histograms can change at just one distance in an induced benzenoid? This is a stronger requirement.
 - Establish stability or optimal observation design for the two fields under missing, noisy comparisons. Presence of a spanning subgraph controls uniqueness. Conditioning and prediction are harder questions.
 
 ## 8 · Related work

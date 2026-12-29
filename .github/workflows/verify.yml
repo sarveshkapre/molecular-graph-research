@@ -1,4 +1,4 @@
-name: Verify Lean proofs
+name: Verify proofs and finite examples
 
 on:
   push:
@@ -42,3 +42,28 @@ jobs:
           export LC_ALL=C
           BUILD_DIR="$RUNNER_TEMP/objects" sh proofs/check.sh 2>&1 | tee "$RUNNER_TEMP/check.log"
           python3 -B verify_log.py "$RUNNER_TEMP/check.log"
+
+  calculations:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [examples, census]
+    steps:
+      - name: Read this exact public commit without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git fetch --depth=1 --no-tags "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.1
+      - name: Recompute the geometric and arithmetic examples
+        if: matrix.check == 'examples'
+        run: python3 -IB evidence/run.py --full
+      - name: Enumerate through fourteen cells and verify all candidates
+        if: matrix.check == 'census'
+        run: python3 -IB evidence/run.py --census 14
